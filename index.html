@@ -660,7 +660,7 @@
   <div class="months-grid" id="monthsGrid"></div>
 </div>
 
-<div style="text-align:center;color:var(--text-dim);font-size:11px;margin:8px 0" id="versionFooter">v27.1</div>
+<div style="text-align:center;color:var(--text-dim);font-size:11px;margin:8px 0" id="versionFooter">v28</div>
 
 <div id="dtagHelpOverlay" onclick="this.style.display='none'">
   <div class="dtag-help-box" onclick="event.stopPropagation()">
@@ -674,7 +674,7 @@
       <tr><td>6</td><td>会議</td></tr>
       <tr><td>7</td><td>指定日　日当直</td></tr>
       <tr><td>8</td><td>非指定日　日当直超勤</td></tr>
-      <tr><td>9</td><td>法人外業務</td></tr>
+      <tr><td>9</td><td>法人外業務（同じ日の残業から差引。差し引けた分をサービス残業に加算）</td></tr>
       <tr><td>10</td><td>28h連続勤務後の勤務時間内労務</td></tr>
       <tr><td>Y</td><td>有給（同じ日の残業から差引。差し引けた分をサービス残業に加算）</td></tr>
       <tr><td>S</td><td>サービス残業（同じ日の残業から差引。その時間を累計していく）</td></tr>
@@ -775,7 +775,7 @@ function isDeductedTag(t) { return isExcludedTag(t) || isServiceTag(t); }
 
 // サービス残業の累計残高（全期間・締めでリセットしない）
 //  ・S … 記録した時間をそのまま累計に加える
-//  ・Y … 残業から「実際に差し引かれた」分だけ累計に加える
+//  ・9・Y … 残業から「実際に差し引かれた」分だけ累計に加える
 //        （その日の残業が足りず差し引ききれなかった分は加えない）
 //  ・W … 累計から消化する
 function serviceBalance(allRecords) {
@@ -798,9 +798,10 @@ function serviceBalance(allRecords) {
     }
     earned += b.s;
     const demand = b.s + b.e9 + b.eY;         // 差し引きたい合計
-    if (demand > 0 && b.eY > 0) {
+    const credit = b.e9 + b.eY;                // 引けた分を累計に加えるタグ
+    if (credit > 0) {
       const actual = Math.min(b.plus, demand); // 実際に引けた合計（0未満にはしない）
-      earned += Math.round(b.eY * actual / demand);
+      earned += Math.round(credit * actual / demand);
     }
   }
   return { earned, used, remain: earned - used };
@@ -1018,7 +1019,7 @@ function verifyTotal() {
   }
 
   // サービス残業の残高も独立経路で再計算（全期間・期間で区切らない）
-  // S=そのまま加算 / Y=実際に残業から引けた分だけ加算 / W=消化（「内」も含め全時間）
+  // S=そのまま加算 / 9・Y=実際に残業から引けた分だけ加算 / W=消化（「内」も含め全時間）
   let svcUsed = 0, svcUsedStored = 0;
   const svcDays = {};
   const svcBuckets = {};
@@ -1047,9 +1048,9 @@ function verifyTotal() {
     svcEarned       += b.s;
     svcEarnedStored += b.sS;
     const demand = b.s + b.e9 + b.eY;
-    if (demand > 0 && b.eY > 0) svcEarned += Math.round(b.eY * Math.min(b.plus, demand) / demand);
+    if (b.e9 + b.eY > 0) svcEarned += Math.round((b.e9 + b.eY) * Math.min(b.plus, demand) / demand);
     const demandS = b.sS + b.s9 + b.sY;
-    if (demandS > 0 && b.sY > 0) svcEarnedStored += Math.round(b.sY * Math.min(b.sPlus, demandS) / demandS);
+    if (b.s9 + b.sY > 0) svcEarnedStored += Math.round((b.s9 + b.sY) * Math.min(b.sPlus, demandS) / demandS);
   }
   const svcOkay = (svcEarned - svcUsed) === (svcEarnedStored - svcUsedStored);
   if (!svcOkay) problems.push(`サービス残業の残高が不一致（再計算 ${svcEarned - svcUsed}分 ≠ 表示 ${svcEarnedStored - svcUsedStored}分）`);
@@ -1482,7 +1483,7 @@ function render() {
     (svcAbs % 60 ? `<span style="font-size:18px;font-weight:700;color:var(--text)">${String(svcAbs%60).padStart(2,'0')}</span><span>m</span>` : '');
   document.getElementById('svcSub').textContent = svcOver
     ? `消化しすぎです（サービス残業の累計を ${fmtMin(svcAbs)} 超えて W を登録しています）`
-    : svc.earned === 0 ? 'タグ S（と Y の差引分）がここに累計されます'
+    : svc.earned === 0 ? 'タグ S（と 9・Y の差引分）がここに累計されます'
     : `未消化のサービス残業（タグ W の登録で減ります）`;
   const svcPct = svc.earned > 0 ? Math.min(svc.used / svc.earned * 100, 100) : 0;
   const svcBar = document.getElementById('svcBar');
@@ -1871,7 +1872,7 @@ renderTagSelect();
 renderStampLog();
 renderDtagRow();
 startClock();
-document.getElementById('versionFooter').textContent = `v27.1 ・ 保存件数: ${load().length}件`;
+document.getElementById('versionFooter').textContent = `v28 ・ 保存件数: ${load().length}件`;
 </script>
 </body>
 </html>
