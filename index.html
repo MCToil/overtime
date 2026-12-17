@@ -466,7 +466,7 @@
   .dtag-btn.selected { background: var(--ok); border-color: var(--ok); color: #fff; }
   .dtag-badge { display: inline-block; background: var(--ok); color: #fff; font-size: 11px; font-weight: 700; border-radius: 5px; padding: 1px 6px; margin-left: 5px; vertical-align: middle; }
   #dtagHelpOverlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
-  .dtag-help-box { background: var(--card); border-radius: 12px; padding: 20px; max-width: 340px; width: 100%; max-height: 80vh; overflow-y: auto; }
+  .dtag-help-box { background: var(--surface); border-radius: 12px; padding: 20px; max-width: 340px; width: 100%; max-height: 80vh; overflow-y: auto; }
   .dtag-help-title { font-weight: 700; margin-bottom: 10px; }
   .dtag-help-table { width: 100%; border-collapse: collapse; font-size: 13px; }
   .dtag-help-table td { padding: 6px 4px; border-bottom: 1px solid var(--border); }
@@ -515,10 +515,188 @@
     .weeks-grid { grid-template-columns: repeat(2, 1fr); }
     .big-number { font-size: 36px; }
   }
+  /* ── 並び順（通常は縦一列） ── */
+  .pages { display: flex; flex-direction: column; }
+  .page  { display: contents; }
+  .header { order: 0; } .warning-banner { order: 1; }
+  .c-total { order: 2; } .c-weeks { order: 3; } .c-input { order: 4; }
+  .c-svc { order: 5; } .c-log { order: 6; } .c-annual { order: 7; } #versionFooter { order: 8; }
+  .only-spread, .cal { display: none; }
+  /* 幅の狭い画面で「追加」がカードからはみ出さないよう、時刻欄の幅を縮める */
+  .fg-time { flex: 0 1 136px; }
+  .fg-time input { width: 100%; }
+  @media (max-width: 400px) {
+    #panelDirect .form-row { gap: 6px; }
+    #directAddBtn { padding-left: 12px; padding-right: 12px; }
+  }
+
+
+  /* スマホ幅（閉じた Duo の外側画面 382px を含む）: 横にはみ出して全体が縮小されるのを防ぐ */
+  @media (max-width: 480px) {
+    body { padding-top: 14px; }
+    .header { flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .header h1, .period-nav-btn { white-space: nowrap; }
+    .period-nav { flex: 1 0 100%; justify-content: space-between; }
+    .months-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+    .month-box { padding: 8px 0; }
+    .month-box .mval { font-size: 13px; letter-spacing: -.4px; white-space: nowrap; }
+    .month-box .mval .u-m { display: none; }
+  }
+
+  /* ══ iPhone Duo 見開き ══
+     横: 951×585〜620 → 左右2ページ / 縦: 669×867〜902 → 上下2段。
+     どちらも折り目（画面中央）がページの境目に来る。JS の SPREAD_MQ と同じ条件にすること。 */
+  @media (min-width: 760px) and (max-width: 1023px) and (min-height: 480px) and (orientation: landscape),
+         (min-width: 600px) and (max-width: 739px) and (min-height: 700px) {
+    body { padding: 0; }
+    .only-phone, .weeks-grid, .week-detail, .week-detail.open { display: none; }
+    .only-spread { display: inline; }
+    .card { margin: 0; padding: 10px 12px; min-width: 0; }
+    .card-title { margin-bottom: 6px; font-size: 11px; }
+    .header { margin: 0; }
+    .header h1 { font-size: 16px; white-space: nowrap; }
+    .period-label { font-size: 12px; }
+    .warning-banner { margin: 0; padding: 6px 10px; font-size: 12px; line-height: 1.4; }
+    #versionFooter { margin: 0 !important; font-size: 10px !important; }
+
+    .c-total { position: relative; }
+    .c-total .big-number { font-size: 32px; }
+    .c-total > .btn { position: absolute; top: 6px; right: 8px; margin: 0 !important; padding: 5px 9px; }
+    .c-total .progress-bar-wrap, .c-svc .progress-bar-wrap { margin-top: 8px !important; height: 8px; }
+    .progress-info { font-size: 11px; margin-top: 4px; }
+    .total-sub, .svc-sub { font-size: 11px; margin-top: 2px; }
+    .total-sub { font-size: 10px; white-space: nowrap; letter-spacing: -.2px; }
+    .svc-remain { line-height: 1.2; }
+    .svc-remain:not(.over) + .svc-sub { display: none; }   /* 消化しすぎの注意だけ残す */
+    .svc-lines { margin-top: 4px; }
+    .svc-line { padding: 1px 0; }
+    #verifyResult { position: absolute; z-index: 20; top: 100%; left: 0; width: min(440px, calc(100vw - 28px));
+      margin: 6px 0 0 !important; background: var(--surface2) !important; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+    #verifyResult::after { content: 'タップで閉じる'; display: block; color: var(--text-dim); font-size: 11px; }
+
+    /* カレンダー */
+    .c-weeks { display: flex; flex-direction: column; }
+    .cal-legend { float: right; font-weight: 400; letter-spacing: 0; }
+    .cal-legend i, .cal-miss { display: inline-block; width: 6px; height: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--danger); }
+    .cal-legend i { margin-right: 4px; }
+    .cal { flex: 1; display: grid; grid-template-columns: repeat(7, minmax(0,1fr)) minmax(0,1.15fr);
+      grid-template-rows: 16px; grid-auto-rows: minmax(33px, 1fr); gap: 3px; min-height: 0; }
+    .cal-h { font-size: 10px; text-align: center; color: var(--text-dim); line-height: 16px; }
+    .cal-h.hol { color: #ef9a9a; }
+    .cal-d, .cal-w { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+      padding: 2px 3px; min-width: 0; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; text-align: left; -webkit-tap-highlight-color: transparent; }
+    .cal-d .n { display: flex; align-items: center; justify-content: space-between; font-size: 10px; line-height: 13px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+    .cal-d.hol .n { color: #ef9a9a; }
+    .cal-d .v, .cal-w .v { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; line-height: 1.1; letter-spacing: -.3px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .cal-d .v.dim { color: var(--text-dim); font-weight: 400; }
+    .cal-d .v.ok { color: var(--ok); }
+    .cal-d.fut { opacity: .55; }
+    .cal-d.today { border-color: var(--accent-light); }
+    .cal-d.today .n { color: var(--text); font-weight: 700; }
+    .cal-d.picked { box-shadow: inset 0 0 0 2px var(--accent-light); opacity: 1; }
+    .cal-w { background: var(--surface2); border-color: transparent; }
+    .cal-w .n { font-size: 9px; line-height: 13px; color: var(--text-dim); text-align: center; }
+
+    /* 年間: 数字を詰めて一覧できる大きさに */
+    .c-annual > .card-title, .c-weeks > .card-title { margin-bottom: 3px; }
+    .annual-header { margin-bottom: 4px; justify-content: space-between; }
+    .annual-total { font-size: 20px; line-height: 1.1; }
+    .annual-sub { font-size: 11px; }
+    .months-grid { gap: 3px; }
+    .month-box { padding: 3px 0; min-width: 0; }
+    .month-box .mlabel { font-size: 9px; margin: 0; }
+    .month-box .mval { font-size: 10px; letter-spacing: -.5px; white-space: nowrap; }
+    .month-box .mval span { font-size: 8px; }
+    .month-box .mval .u-m { display: none; }
+
+    /* 入力: 16px 未満だと iOS がフォーカス時に拡大して見開きが崩れる */
+    #panelDirect input, #panelTimestamp input, #panelTimestamp select { font-size: 16px; }
+    .c-input > .card-title { float: left; line-height: 30px; margin: 0; }
+    .tab-bar { margin-bottom: 8px; justify-content: flex-end; }
+    .tab-btn { flex: 0 1 112px; height: 30px; padding: 0 4px; font-size: 12px; white-space: nowrap; }
+    #panelDirect.active { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+    #panelDirect > * { grid-column: 1 / -1; }
+    #panelDirect > .dtag-label { grid-column: 1; order: 1; }
+    #panelDirect > .btn-none   { grid-column: 2; order: 1; }
+    #panelDirect > .dtag-row   { order: 2; }
+    #panelDirect > .error-msg  { order: 3; min-height: 0; }
+    #panelDirect .form-group:has(> .memo-label) { flex-direction: row; align-items: center; gap: 8px; }
+    #panelDirect .memo-label { white-space: nowrap; }
+    .form-row + .form-row { margin-top: 6px; }
+    .form-group { gap: 3px; }
+    .form-group input, .fg-date input { padding-top: 8px; padding-bottom: 8px; }
+    .fg-date { flex: 0 1 136px; } .fg-date input { width: 100%; }
+    .fg-time { flex: 1 1 100px; }
+    .memo-label { margin-bottom: 0; }
+    .dtag-label { margin: 6px 0; }
+    .btn-none { margin: 6px 0; }
+    .dtag-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 4px; }
+    .dtag-btn { min-width: 0; height: 34px; padding: 0; }
+    .error-msg { margin: 2px 0; }
+    .edit-mode-banner { padding: 5px 10px; margin-bottom: 6px; }
+
+    /* 一覧: カードの中だけスクロール */
+    .c-input { flex: 0 0 auto; }
+    .c-log { display: flex; flex-direction: column; min-height: 0; }
+    .log-scroll { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+    .log-table .log-week-head td { position: sticky; top: 0; z-index: 2; padding: 7px 8px; }
+    .log-table tr.lr-day.picked td { background: rgba(92,107,192,.3); }
+    .c-log { position: relative; }
+    .export-row { position: absolute; top: 5px; right: 8px; margin: 0; gap: 6px; }
+    .export-row .btn { font-size: 11px; padding: 4px 8px; background: transparent; border: 1px solid var(--border); color: var(--text-dim); }
+    .c-log > .card-title { margin-bottom: 10px; }
+  }
+
+  /* 横に開いた状態: 左=状況を見る / 右=記録する */
+  @media (min-width: 760px) and (max-width: 1023px) and (min-height: 480px) and (orientation: landscape) {
+    .pages { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); height: 100vh; height: 100dvh; }
+    .page  { min-height: 0; overflow-y: auto; gap: 8px; padding: 10px 14px; }
+    .page-l { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); grid-template-rows: auto auto auto minmax(min-content,1fr) auto auto;
+      grid-template-areas: "head head" "warn warn" "total svc" "cal cal" "ann ann" "ver ver"; row-gap: 8px; }
+    .page-r { display: flex; flex-direction: column; }
+    .c-log { flex: 1 0 190px; }
+    .months-grid { grid-template-columns: repeat(12, minmax(0,1fr)); }
+    #dtagHelpOverlay { padding-left: calc(50% + 14px); }
+    .dtag-help-box { max-width: 440px; max-height: calc(100dvh - 28px); }
+  }
+  /* 縦に開いた状態: 上=状況を見る / 下=記録する */
+  @media (min-width: 600px) and (max-width: 739px) and (min-height: 700px) {
+    .pages { display: grid; grid-template-rows: minmax(50vh, auto) 50vh; grid-template-rows: minmax(50dvh, auto) 50dvh; }
+    .page  { gap: 6px 8px; padding: 8px 14px; min-height: 0; }
+    .page-l { display: grid; grid-template-columns: minmax(0,5fr) minmax(0,7fr); grid-template-rows: auto auto auto auto auto minmax(0,1fr);
+      grid-template-areas: "head head" "warn warn" "total cal" "svc cal" "ann cal" "ann cal"; }
+    #versionFooter { grid-area: head !important; align-self: center; justify-self: start; padding-left: 78px; }
+    .c-total .progress-bar-wrap { margin-top: 6px !important; }
+    .c-svc { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .c-svc > .card-title { margin: 0; }
+    .c-svc > .svc-sub, .c-svc > .svc-lines { flex: 0 0 100%; }
+    .c-svc > .progress-bar-wrap { display: none; }
+    .svc-remain { font-size: 24px; }
+    .cal-w .v { font-size: 12px; }
+    .tab-btn { flex-basis: 98px; }
+    .fg-date { flex: 0 0 124px; }
+    .fg-time input { padding-left: 8px; padding-right: 8px; }
+    .dtag-btn { height: 42px; }
+    .page-r { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); grid-template-rows: minmax(0,1fr); }
+    .c-input { overflow-y: auto; }
+    #panelDirect .form-row { gap: 6px; }
+    #directAddBtn { padding-left: 12px; padding-right: 12px; }
+    #dtagHelpOverlay { align-items: flex-end; }
+    .dtag-help-box { max-width: 560px; max-height: calc(50dvh - 24px); }
+  }
+  @media (min-width: 760px) and (max-width: 1023px) and (min-height: 480px) and (orientation: landscape),
+         (min-width: 600px) and (max-width: 739px) and (min-height: 700px) {
+    .header { grid-area: head; } .warning-banner { grid-area: warn; } .c-total { grid-area: total; }
+    .c-svc { grid-area: svc; } .c-weeks { grid-area: cal; } .c-annual { grid-area: ann; } #versionFooter { grid-area: ver; }
+  }
 </style>
 </head>
 <body>
 
+<!-- 通常はカードが縦一列に並ぶ（並び順は CSS の order）。
+     iPhone Duo を開いたときは page-l / page-r が見開きの左右（縦向きは上下）になる。 -->
+<div class="pages">
+<div class="page page-l">
 <div class="header">
   <h1>残業管理</h1>
   <div class="period-nav">
@@ -531,7 +709,7 @@
 <div class="warning-banner" id="warningBanner"></div>
 
 <!-- Monthly progress -->
-<div class="card">
+<div class="card c-total">
   <div class="card-title">今期の残業時間</div>
   <div class="big-number" id="totalDisplay">0<span>h</span></div>
   <div class="total-sub" id="totalSub"></div>
@@ -543,18 +721,47 @@
     <span>上限 80h</span>
   </div>
   <button class="btn btn-sm" onclick="verifyTotal()" style="margin-top:10px;background:var(--card);color:var(--text-dim);border:1px solid var(--border)">🔍 検算</button>
-  <div id="verifyResult" style="display:none;margin-top:8px;padding:10px;border-radius:8px;font-size:12px;line-height:1.7"></div>
+  <div id="verifyResult" onclick="if (isSpread()) this.style.display='none'" style="display:none;margin-top:8px;padding:10px;border-radius:8px;font-size:12px;line-height:1.7"></div>
 </div>
 
-<!-- Weekly -->
-<div class="card">
-  <div class="card-title">週別</div>
+<!-- Weekly（見開きでは週別の代わりにカレンダーを表示） -->
+<div class="card c-weeks">
+  <div class="card-title"><span class="only-phone">週別</span><span class="only-spread">カレンダー</span><span class="only-spread cal-legend"><i></i>未入力</span></div>
+  <div class="cal" id="calGrid"></div>
   <div class="weeks-grid" id="weeksGrid"></div>
   <div class="week-detail" id="weekDetail"></div>
 </div>
 
+<!-- サービス残業（全期間の累計・締めでリセットしない） -->
+<div class="card c-svc">
+  <div class="card-title">サービス残業（累計・残り）</div>
+  <div class="svc-remain" id="svcRemain">0<span>h</span></div>
+  <div class="svc-sub" id="svcSub"></div>
+  <div class="progress-bar-wrap" style="margin-top:10px">
+    <div class="progress-bar" id="svcBar" style="width:0%;background:var(--ok)"></div>
+  </div>
+  <div class="svc-lines">
+    <div class="svc-line"><span>合計</span><span id="svcAllLine">累計 0h ・ 消化 0h</span></div>
+    <div class="svc-line"><span id="svcPeriodKey">この期間</span><span id="svcPeriodLine">累計 0h ・ 消化 0h</span></div>
+  </div>
+</div>
+
+<!-- Annual -->
+<div class="card c-annual">
+  <div class="card-title">年間集計 <span id="annualPeriodLabel" style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-dim)"></span></div>
+  <div class="annual-header">
+    <div class="annual-total" id="annualTotal">0<span>h</span></div>
+    <div class="annual-sub" id="annualSub"></div>
+  </div>
+  <div class="months-grid" id="monthsGrid"></div>
+</div>
+
+<div style="text-align:center;color:var(--text-dim);font-size:11px;margin:8px 0" id="versionFooter">v29</div>
+</div><!-- /page-l -->
+
+<div class="page page-r">
 <!-- Input -->
-<div class="card">
+<div class="card c-input">
   <div class="card-title">残業を記録</div>
   <div class="tab-bar">
     <button class="tab-btn active" onclick="switchTab('direct')">直接入力</button>
@@ -590,7 +797,7 @@
     <div class="dtag-label">タグ（任意） <button class="dtag-help-btn" onclick="showDtagHelp()">❓</button></div>
     <div class="dtag-row" id="dtagRow"></div>
     <div class="error-msg" id="directError"></div>
-    <button class="btn btn-sm" onclick="addNoOvertime()" style="background:var(--card);color:var(--text-dim);border:1px solid var(--border)">✓ この日は残業なし</button>
+    <button class="btn btn-sm btn-none" onclick="addNoOvertime()" style="background:var(--card);color:var(--text-dim);border:1px solid var(--border)">✓ この日は残業なし</button>
   </div>
 
   <div class="input-panel" id="panelTimestamp">
@@ -622,27 +829,14 @@
   </div>
 </div>
 
-<!-- サービス残業（全期間の累計・締めでリセットしない） -->
-<div class="card">
-  <div class="card-title">サービス残業（累計・残り）</div>
-  <div class="svc-remain" id="svcRemain">0<span>h</span></div>
-  <div class="svc-sub" id="svcSub"></div>
-  <div class="progress-bar-wrap" style="margin-top:10px">
-    <div class="progress-bar" id="svcBar" style="width:0%;background:var(--ok)"></div>
-  </div>
-  <div class="svc-lines">
-    <div class="svc-line"><span>合計</span><span id="svcAllLine">累計 0h ・ 消化 0h</span></div>
-    <div class="svc-line"><span id="svcPeriodKey">この期間</span><span id="svcPeriodLine">累計 0h ・ 消化 0h</span></div>
-  </div>
-</div>
-
-
 <!-- Log -->
-<div class="card">
+<div class="card c-log">
   <div class="card-title">記録一覧</div>
+  <div class="log-scroll" id="logScroll">
   <table class="log-table">
     <tbody id="logBody"></tbody>
   </table>
+  </div>
   <div class="export-row">
     <button class="btn btn-sm" onclick="exportData()">エクスポート</button>
     <button class="btn btn-sm" onclick="document.getElementById('importFile').click()">インポート</button>
@@ -650,17 +844,8 @@
   </div>
 </div>
 
-<!-- Annual -->
-<div class="card">
-  <div class="card-title">年間集計 <span id="annualPeriodLabel" style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-dim)"></span></div>
-  <div class="annual-header">
-    <div class="annual-total" id="annualTotal">0<span>h</span></div>
-    <div class="annual-sub" id="annualSub"></div>
-  </div>
-  <div class="months-grid" id="monthsGrid"></div>
-</div>
-
-<div style="text-align:center;color:var(--text-dim);font-size:11px;margin:8px 0" id="versionFooter">v28</div>
+</div><!-- /page-r -->
+</div><!-- /pages -->
 
 <div id="dtagHelpOverlay" onclick="this.style.display='none'">
   <div class="dtag-help-box" onclick="event.stopPropagation()">
@@ -686,7 +871,7 @@
 
 
 <script>
-// ─── Japan public holidays 2024-2026 ───────────────────────────────────────
+// ─── Japan public holidays 2024-2027 ───────────────────────────────────────
 const JP_HOLIDAYS = new Set([
   // 2024
   '2024-01-01','2024-01-08','2024-02-11','2024-02-12','2024-02-23',
@@ -696,13 +881,18 @@ const JP_HOLIDAYS = new Set([
   // 2025
   '2025-01-01','2025-01-13','2025-02-11','2025-02-23','2025-02-24',
   '2025-03-20','2025-04-29','2025-05-03','2025-05-04','2025-05-05','2025-05-06',
-  '2025-07-21','2025-08-11','2025-09-15','2025-09-22','2025-09-23',
+  '2025-07-21','2025-08-11','2025-09-15','2025-09-23',
   '2025-10-13','2025-11-03','2025-11-23','2025-11-24',
   // 2026
   '2026-01-01','2026-01-12','2026-02-11','2026-02-23',
-  '2026-03-20','2026-04-29','2026-05-03','2026-05-04','2026-05-05',
+  '2026-03-20','2026-04-29','2026-05-03','2026-05-04','2026-05-05','2026-05-06',
   '2026-07-20','2026-08-11','2026-09-21','2026-09-22','2026-09-23',
   '2026-10-12','2026-11-03','2026-11-23',
+  // 2027（内閣府 syukujitsu.csv で確認）
+  '2027-01-01','2027-01-11','2027-02-11','2027-02-23',
+  '2027-03-21','2027-03-22','2027-04-29','2027-05-03','2027-05-04','2027-05-05',
+  '2027-07-19','2027-08-11','2027-09-20','2027-09-23',
+  '2027-10-11','2027-11-03','2027-11-23',
 ]);
 
 function isHolidayDay(dateStr) {
@@ -1159,6 +1349,7 @@ function fmtMin(min) {
 // ─── Init ───────────────────────────────────────────────────────────────────
 document.getElementById('directDate').value = todayStr();
 document.getElementById('directDate').addEventListener('change', function() {
+  markPickedDay();
   this.blur();
   document.getElementById('directTime').focus();
 });
@@ -1438,7 +1629,9 @@ function startEdit(id) {
   document.getElementById('directAddBtn').textContent = '更新';
   document.getElementById('editBanner').classList.add('active');
   document.getElementById('directCancelWrap').style.display = '';
-  document.querySelector('.card:has(#panelDirect)').scrollIntoView({ behavior: 'smooth' });
+  markPickedDay();
+  // 見開きでは入力欄が常に見えているのでスクロールしない
+  if (!isSpread()) document.querySelector('.card:has(#panelDirect)').scrollIntoView({ behavior: 'smooth' });
 }
 
 function cancelEdit() {
@@ -1686,6 +1879,8 @@ function render() {
     weeksGrid.appendChild(box);
   });
 
+  renderCalendar(weeks, startStr, inPeriod);
+
   // Annual
   const annual = getAnnualPeriod(period.start);
   const annualMonths = getAnnualMonths(annual.start);
@@ -1714,7 +1909,7 @@ function render() {
     const mh = Math.floor(mMin/60), mm = mMin%60;
     box.innerHTML = `
       <div class="mlabel">${mo.label}</div>
-      <div class="mval">${mh}<span>h</span>${mm>0?`${String(mm).padStart(2,'0')}<span>m</span>`:''}`;
+      <div class="mval">${mh}<span>h</span>${mm>0?`${String(mm).padStart(2,'0')}<span class="u-m">m</span>`:''}`;
     monthsGrid.appendChild(box);
   });
 
@@ -1742,6 +1937,7 @@ function render() {
 
     const head = document.createElement('tr');
     head.className = 'log-week-head';
+    head.dataset.week = key;
     head.innerHTML = `<td colspan="4">
       <span class="log-week-arrow">${open ? '▾' : '▸'}</span>
       第${wi+1}週 (${fmtDate(w.start).slice(5)} - ${fmtDate(w.end).slice(5)})
@@ -1767,6 +1963,7 @@ function render() {
       const dTot  = countedMinutes(real).total;
       const dh = document.createElement('tr');
       dh.className = 'lr-day' + (date === todayStr() ? ' today' : '');
+      dh.dataset.date = date;
       dh.innerHTML = `<td colspan="4"><div class="lrd">
         <span class="lrd-date${hol ? ' hol' : ''}">${mo}/${dd}<span class="dow">(${dow})</span></span>
         ${hol ? '<span class="lr-b hol">休</span>' : ''}
@@ -1820,9 +2017,75 @@ function render() {
       });
     });
   });
+  markPickedDay();
 }
 
 const logWeekOpen = {};
+
+// ─── 見開き（iPhone Duo を開いた状態）のカレンダー ──────────────────────────
+// CSS の見開き用 @media と同じ条件にすること
+const SPREAD_MQ = '(min-width: 760px) and (max-width: 1023px) and (min-height: 480px) and (orientation: landscape), ' +
+                  '(min-width: 600px) and (max-width: 739px) and (min-height: 700px)';
+function isSpread() { return window.matchMedia(SPREAD_MQ).matches; }
+
+function renderCalendar(weeks, startStr, inPeriod) {
+  const hm = min => `${Math.floor(min / 60)}h${min % 60 ? String(min % 60).padStart(2, '0') : ''}`;
+  const ts = todayStr();
+  let html = ['月','火','水','木','金','土','日','週計']
+    .map((d, i) => `<div class="cal-h${i === 5 || i === 6 ? ' hol' : ''}">${d}</div>`).join('');
+  weeks.forEach((w, i) => {
+    const row = i + 2, ws = dateStr(w.start), we = dateStr(w.end);
+    const wRecs = inPeriod.filter(r => r.date >= ws && r.date <= we);
+    dayEntryStates(ws, we, wRecs).forEach(({ date, state }) => {
+      const dayRecs = wRecs.filter(r => r.date === date);
+      const min  = countedMinutes(dayRecs).total;
+      const col  = (new Date(date + 'T00:00:00').getDay() + 6) % 7 + 1;
+      const [, mo, dd] = date.split('-').map(Number);
+      const cls  = ['cal-d', isHolidayDay(date) ? 'hol' : '', state === 'fut' ? 'fut' : '', date === ts ? 'today' : ''].filter(Boolean).join(' ');
+      const val  = min > 0 ? `<span class="v">${hm(min)}</span>`
+        : dayRecs.some(r => !r.none) ? '<span class="v dim">0h</span>'
+        : dayRecs.length ? '<span class="v ok">✓</span>' : '<span class="v"></span>';
+      // 残業が長い日ほど濃く（5時間で最大）
+      const tint = min > 0 ? `;background:rgba(92,107,192,${(0.15 + 0.5 * Math.min(min / 300, 1)).toFixed(2)})` : '';
+      html += `<button type="button" class="${cls}" data-date="${date}" style="grid-area:${row}/${col}${tint}" onclick="pickCalDay('${date}','${ws}')">
+        <span class="n">${date === startStr || dd === 1 ? `${mo}/${dd}` : dd}${state === 'off' ? '<i class="cal-miss"></i>' : ''}</span>${val}</button>`;
+    });
+    html += `<button type="button" class="cal-w" style="grid-area:${row}/8" onclick="pickCalWeek('${ws}')">
+      <span class="n">第${i + 1}週</span><span class="v">${hm(countedMinutes(wRecs).total)}</span></button>`;
+  });
+  document.getElementById('calGrid').innerHTML = html;
+  markPickedDay();
+}
+
+// 入力欄の日付と同じ日をカレンダー・一覧で強調
+function markPickedDay() {
+  const date = document.getElementById('directDate').value;
+  document.querySelectorAll('.cal-d, .lr-day').forEach(el => el.classList.toggle('picked', el.dataset.date === date));
+}
+
+function scrollLogTo(selector) {
+  const box = document.getElementById('logScroll'), row = document.querySelector(selector);
+  if (!row) return;
+  const head = row.classList.contains('lr-day') ? document.querySelector('.log-week-head').offsetHeight : 0; // 固定表示の週見出しぶん
+  box.scrollTop += row.getBoundingClientRect().top - box.getBoundingClientRect().top - head;
+}
+
+// 日をタップ: 入力欄の日付をその日にして、一覧をその日まで送る
+function pickCalDay(date, ws) {
+  if (editingId === null) {   // 編集中は、編集している記録の日付を変えない
+    document.getElementById('directDate').value = date;
+    document.getElementById('directError').textContent = '';
+    switchTab('direct');
+  }
+  logWeekOpen[ws] = true;
+  render();
+  scrollLogTo(`.lr-day[data-date="${date}"]`);
+}
+function pickCalWeek(ws) {
+  logWeekOpen[ws] = true;
+  render();
+  scrollLogTo(`.log-week-head[data-week="${ws}"]`);
+}
 
 function escHtml(s) {
   return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -1872,7 +2135,7 @@ renderTagSelect();
 renderStampLog();
 renderDtagRow();
 startClock();
-document.getElementById('versionFooter').textContent = `v28 ・ 保存件数: ${load().length}件`;
+document.getElementById('versionFooter').textContent = `v29 ・ 保存件数: ${load().length}件`;
 </script>
 </body>
 </html>
